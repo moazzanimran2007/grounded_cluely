@@ -7,3 +7,6 @@ uvicorn==0.32.1
 
 # Needed by FastAPI to accept uploaded files in a form.
 python-multipart==0.0.17
+
+# Writes the downloadable Word .docx meeting summary.
+python-docx==1.1.2

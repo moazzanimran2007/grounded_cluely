@@ -36,9 +36,14 @@ def _drain(q):
 
 
 class LiveCapture:
-    def __init__(self, on_line):
-        # on_line(label, text) is called for each final transcript line.
+    def __init__(self, on_line, on_partial=None):
+        # on_line(label, text) is called for each FINAL transcript line.
+        # on_partial(label, text), if given, is called for each INTERIM guess as
+        # someone is still speaking. Interims are what make the transcript feel
+        # live, they update in place until the line finalizes. They are display
+        # only: only finals go to on_line (and thus into the transcript memory).
         self.on_line = on_line
+        self.on_partial = on_partial
         self.mic_q = queue.Queue()
         self.system = SystemAudioSource()
         self.mic_stream = None
@@ -47,8 +52,12 @@ class LiveCapture:
         self._thread = None
 
     def _record(self, label, transcript):
-        if transcript.is_final and transcript.text.strip():
+        if not transcript.text.strip():
+            return
+        if transcript.is_final:
             self.on_line(label, transcript.text)
+        elif self.on_partial is not None:
+            self.on_partial(label, transcript.text)
 
     def start(self):
         """

@@ -37,7 +37,8 @@ load_dotenv()
 # URL below, otherwise it will try to decode our bytes with the wrong shape.
 SAMPLE_RATE = 16000   # 16 kHz: plenty for speech, half the data of 32 kHz.
 CHANNELS = 1          # Mono. One voice source, no need for stereo.
-BLOCK_SIZE = 4000     # Frames per chunk. 4000 / 16000 = 0.25s of audio per send.
+BLOCK_SIZE = 1600     # Frames per chunk. 1600 / 16000 = 0.1s per send, kept small
+                      # so audio reaches Deepgram quickly and the transcript stays live.
 SAMPLE_WIDTH = 2      # Bytes per sample. 2 = 16-bit (int16), what we ask for.
 
 # Deepgram's live endpoint. Everything after the "?" is configuration:

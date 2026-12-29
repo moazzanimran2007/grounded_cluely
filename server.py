@@ -22,7 +22,7 @@ import time
 
 import uvicorn
 from fastapi import Body, FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from websockets.asyncio.client import connect
 
 # Task 1 pieces.
@@ -246,6 +246,7 @@ class MeetingSession:
         self.doc_path = None
         self.line_queue = None
         self.active = False
+        self.last_docx_path = None
 
     def start(self, doc_path):
         if self.active:
@@ -254,13 +255,18 @@ class MeetingSession:
         self.line_queue = queue.Queue()
         self.doc_path = doc_path or None
 
-        def on_line(label, text):
+        def on_final(label, text):
             self.memory.add(label, text)
             self.line_queue.put(
-                {"label": label, "text": text, "clock": time.strftime("%H:%M:%S")}
+                {"kind": "final", "label": label, "text": text,
+                 "clock": time.strftime("%H:%M:%S")}
             )
 
-        self.capture = LiveCapture(on_line=on_line)
+        def on_partial(label, text):
+            # Interim guess: pushed to the page live, but not stored in memory.
+            self.line_queue.put({"kind": "partial", "label": label, "text": text})
+
+        self.capture = LiveCapture(on_line=on_final, on_partial=on_partial)
         status = self.capture.start()
         self.active = True
         status["doc"] = os.path.basename(self.doc_path) if self.doc_path else None
@@ -279,12 +285,18 @@ class MeetingSession:
     def summarize(self):
         """Write and read back the summary. Network only, safe off the loop."""
         path = save_meeting(self.memory)
+        docx_path = os.path.splitext(path)[0] + ".docx"
+        self.last_docx_path = docx_path if os.path.exists(docx_path) else None
         try:
             with open(path, "r", encoding="utf-8") as f:
                 content = f.read()
         except OSError:
             content = "(summary file could not be read back)"
-        return {"path": path, "content": content}
+        return {
+            "path": path,
+            "content": content,
+            "has_docx": self.last_docx_path is not None,
+        }
 
 
 SESSION = MeetingSession()
@@ -331,6 +343,22 @@ async def meeting_end():
     return result
 
 
+@app.get("/api/meeting/download")
+async def meeting_download():
+    path = SESSION.last_docx_path
+    if not path or not os.path.exists(path):
+        return JSONResponse(
+            {"error": "No summary is ready to download yet."}, status_code=404
+        )
+    return FileResponse(
+        path,
+        filename=os.path.basename(path),
+        media_type=(
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ),
+    )
+
+
 @app.websocket("/ws/meeting")
 async def meeting_ws(browser_ws: WebSocket):
     await browser_ws.accept()
@@ -340,7 +368,8 @@ async def meeting_ws(browser_ws: WebSocket):
     if SESSION.memory is not None:
         for row in SESSION.memory.lines():
             await browser_ws.send_json(
-                {"type": "line", "label": row["label"], "text": row["text"], "clock": row["clock"]}
+                {"type": "line", "kind": "final", "label": row["label"],
+                 "text": row["text"], "clock": row["clock"]}
             )
 
     try:
