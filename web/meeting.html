@@ -3,291 +3,1047 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <title>Grounded Cluely</title>
   <style>
+    /* ----- color and type ------------------------------------------------- */
+    /* Two voices, two colors: pine is you, copper is everyone else. Pine is   */
+    /* also the action color, because the actions on this page are yours.      */
     :root {
-      --bg: #0f1419; --panel: #171c24; --border: #2a313c; --text: #e6e9ef;
-      --muted: #8b93a1; --accent: #4f9dff; --me: #4f9dff; --them: #c8a93f;
-      --good: #3fb950; --bad: #f85149;
+      --bg: #f0f3f1;
+      --surface: #fbfcfb;
+      --sunk: #e6ebe8;
+      --ink: #15201c;
+      --muted: #56655f;
+      --line: #d5dcd8;
+      --pine: #0e5a47;
+      --pine-press: #0a4838;
+      --on-pine: #ffffff;
+      --pine-wash: #dcebe5;
+      --copper: #97491a;
+      --copper-bar: #d08a57;
+      --ground: #0d3b30;
+      --on-ground: #dfeae5;
+      --bad: #a3261d;
+      --bad-wash: #f8e4e1;
+      --glass: rgba(240, 243, 241, 0.82);
+      --shadow: 0 1px 2px rgba(15, 35, 28, 0.05), 0 12px 32px rgba(15, 35, 28, 0.08);
+      --bar-h: 60px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101614;
+        --surface: #18201d;
+        --sunk: #0b100e;
+        --ink: #e7edea;
+        --muted: #98a7a1;
+        --line: #2a3531;
+        --pine: #74cbaf;
+        --pine-press: #8bd8c0;
+        --on-pine: #06231b;
+        --pine-wash: #1b3a31;
+        --copper: #e6a577;
+        --copper-bar: #c57f4e;
+        --ground: #0a2a22;
+        --on-ground: #c6d8d0;
+        --bad: #f2a29a;
+        --bad-wash: #3b1c19;
+        --glass: rgba(16, 22, 20, 0.82);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text);
-           font-family: -apple-system, system-ui, sans-serif; line-height: 1.5; }
-    header { padding: 14px 22px; border-bottom: 1px solid var(--border);
-             display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    header h1 { font-size: 17px; margin: 0; font-weight: 600; }
-    .keys { display: flex; gap: 12px; font-size: 12px; color: var(--muted); }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--muted); }
-    .dot.on { background: var(--good); } .dot.off { background: var(--bad); }
-    .spacer { flex: 1; }
-    button { background: var(--accent); color: #061018; border: 0; border-radius: 7px;
-             padding: 8px 15px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #232b35; color: var(--text); border: 1px solid var(--border); }
-    button:disabled { opacity: 0.45; cursor: default; }
-    #banner { display:none; padding:10px 22px; background:#3a1d1d; color:#ffb4ac;
-              border-bottom:1px solid var(--bad); font-size:14px; }
-    .controls { padding: 12px 22px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-                border-bottom: 1px solid var(--border); }
-    .controls .status { color: var(--muted); font-size: 13px; }
-    main { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px; max-width: 1200px; margin: 0 auto; }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; }
-    .card h2 { font-size: 14px; margin: 0 0 10px; }
-    .transcript { background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
-                  padding: 12px; height: 420px; overflow-y: auto; font-size: 14px; }
-    .line { margin: 0 0 6px; }
-    .line .who { font-weight: 700; }
-    .line.me .who { color: var(--me); } .line.them .who { color: var(--them); }
-    .line.interim { opacity: 0.55; font-style: italic; }
-    .line .clock { color: var(--muted); font-size: 11px; margin-right: 6px; }
-    .qa-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    input[type=text] { flex: 1; background: #0b0f14; border: 1px solid var(--border); color: var(--text);
-                       border-radius: 7px; padding: 9px 11px; font-size: 14px; }
-    .answers { background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
-               padding: 12px; flex: 1; min-height: 200px; overflow-y: auto; font-size: 14px; }
-    .answers .q { color: var(--accent); font-weight: 600; margin-top: 8px; }
-    .answers .a { margin: 4px 0; }
-    .answers .src { color: var(--muted); font-size: 12px; margin-left: 8px; }
-    .answers .err { color: var(--bad); }
-    .summary { max-width: 1200px; margin: 0 auto 22px; padding: 0 18px; }
-    .summary pre { background: #0b0f14; border: 1px solid var(--border); border-radius: 8px;
-                   padding: 14px; white-space: pre-wrap; font-size: 13px; color: var(--text); }
-    .pill { color: var(--muted); font-size: 12px; }
+    [hidden] { display: none !important; }
+    html { font: 100%/1.55 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+    body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+           display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--pine); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+
+    /* ----- controls ------------------------------------------------------- */
+    button, .btn { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+           min-height: 40px; padding: 0 1.1rem; border-radius: 10px; font-size: 0.9375rem;
+           font-weight: 600; white-space: nowrap; text-decoration: none;
+           transition: background 160ms ease, transform 160ms var(--ease); }
+    .btn:active:not(:disabled) { transform: scale(0.975); transition-duration: 60ms; }
+    .btn:disabled { cursor: default; opacity: 0.5; }
+    .btn-main { background: var(--pine); color: var(--on-pine); }
+    .btn-main:hover:not(:disabled) { background: var(--pine-press); }
+    .btn-quiet { box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+    .btn-quiet:hover:not(:disabled) { background: var(--sunk); }
+    .btn-big { width: 100%; min-height: 56px; font-size: 1.0625rem; border-radius: 14px; }
+    .link { padding: 4px 0; color: var(--pine); font-weight: 500; text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, var(--pine) 35%, transparent);
+            text-underline-offset: 3px; }
+    .link:hover { text-decoration-color: currentColor; }
+    .link:disabled { opacity: 0.5; cursor: default; }
+
+    /* ----- top bar -------------------------------------------------------- */
+    .bar { position: sticky; top: 0; z-index: 5; min-height: var(--bar-h);
+           padding: 10px clamp(16px, 3vw, 40px); display: flex; align-items: center;
+           gap: 10px 22px; background: var(--glass);
+           -webkit-backdrop-filter: blur(18px) saturate(160%);
+           backdrop-filter: blur(18px) saturate(160%); }
+    .brand { font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; }
+    .bar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .note { font-size: 0.875rem; color: var(--muted); }
+    .live { display: flex; align-items: center; gap: 10px 18px; font-size: 0.875rem;
+            color: var(--muted); min-width: 0; }
+    .clockbox { display: inline-flex; align-items: center; gap: 8px; color: var(--ink);
+                font-weight: 600; font-variant-numeric: tabular-nums; }
+    .clockbox::before { content: ""; width: 9px; height: 9px; border-radius: 50%;
+                        background: var(--copper-bar); animation: breathe 2.4s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: 0.35; } }
+    .check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+    .dot.on { background: var(--pine); } .dot.off { background: var(--bad); }
+    .docname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+    .keys { display: flex; gap: 18px; font-size: 0.875rem; color: var(--muted); }
+
+    #banner { margin: 6px clamp(16px, 3vw, 40px) 0; padding: 12px 16px; border-radius: 12px;
+              background: var(--bad-wash); color: var(--bad); font-size: 0.9375rem;
+              display: flex; gap: 16px; align-items: flex-start; }
+    #banner span { flex: 1; }
+    #banner button { font-weight: 600; font-size: 0.875rem; padding: 0 2px; }
+
+    /* ----- entrance ------------------------------------------------------- */
+    #entrance { flex: 1; display: flex; flex-direction: column; animation: arrive 420ms var(--ease); }
+    @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+    .welcome { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
+               padding: clamp(28px, 6vh, 72px) clamp(20px, 4vw, 56px) 28px;
+               display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 420px);
+               gap: 40px clamp(40px, 7vw, 112px); align-items: center; }
+    .welcome h1 { font-size: clamp(2.5rem, 5.4vw, 4.5rem); line-height: 1.02;
+                  letter-spacing: -0.035em; font-weight: 680; text-wrap: balance; }
+    .welcome .lead { margin-top: 1.4rem; font-size: 1.1875rem; line-height: 1.5;
+                     color: var(--muted); max-width: 34em; text-wrap: pretty; }
+    .setup { display: flex; flex-direction: column; gap: 14px; }
+    .drop { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+            padding: 22px; transition: box-shadow 160ms ease, background 160ms ease; }
+    .drop.over { background: var(--pine-wash); box-shadow: inset 0 0 0 2px var(--pine); }
+    .drop h2 { font-size: 1.0625rem; letter-spacing: -0.01em; font-weight: 640; }
+    .drop p { margin-top: 4px; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
+    .drop p.err { color: var(--bad); }
+    .drop-actions { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center;
+                    gap: 8px 18px; font-size: 0.9375rem; }
+    .setup .note { text-align: center; text-wrap: balance; }
+
+    /* The horizon: your voice rises above the line, theirs goes below it.     */
+    /* The canvas is taller than its strip so the ball has room to fly, and it */
+    /* sits behind the content above.                                          */
+    .welcome { position: relative; z-index: 1; }
+    .horizon { position: relative; height: 190px; cursor: pointer; touch-action: pan-y;
+               -webkit-tap-highlight-color: transparent; }
+    #voices { position: absolute; left: 0; bottom: 0; width: 100%; height: 330px; pointer-events: none; }
+    .game { max-width: 1128px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; align-items: center;
+            gap: 6px 18px; font-size: 0.9375rem; }
+    .game .score { font-variant-numeric: tabular-nums; }
+    .game button { min-height: 34px; padding: 0 14px; border-radius: 9px; font-size: 0.875rem; font-weight: 600;
+                   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-ground) 38%, transparent); }
+    .game button:hover { background: color-mix(in srgb, var(--on-ground) 12%, transparent); }
+    .game button:focus-visible { outline-color: var(--on-ground); }
+    .ground { background: var(--ground); color: var(--on-ground); margin-top: -1px;
+              padding: 6px clamp(20px, 4vw, 56px) 30px; }
+    .ground ul { list-style: none; margin: 0 auto; padding: 0; max-width: 1128px; display: grid;
+                 grid-template-columns: repeat(3, 1fr); gap: 12px 40px; font-size: 0.875rem;
+                 line-height: 1.5; }
+    .ground li { text-wrap: pretty; }
+
+    /* ----- workspace ------------------------------------------------------ */
+    #workspace { flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto;
+                 padding: 8px clamp(16px, 3vw, 40px) 28px; display: grid;
+                 grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+                 gap: clamp(24px, 3vw, 48px); animation: arrive 320ms var(--ease); }
+    @media (min-width: 901px) { #workspace { height: calc(100dvh - var(--bar-h)); flex: none; }
+      body[data-notice] #workspace { height: calc(100dvh - var(--bar-h) - 78px); } }
+    .main-col { position: relative; min-height: 0; display: flex; flex-direction: column; }
+    .col-title { font-size: 1.25rem; letter-spacing: -0.018em; font-weight: 640; }
+
+    .transcript-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #transcript { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 12px 40px 0;
+                  -webkit-mask-image: linear-gradient(transparent, #000 14px);
+                  mask-image: linear-gradient(transparent, #000 14px); }
+    .turn { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 18px;
+            padding: 9px 0; }
+    .turn .who { font-weight: 640; font-size: 0.9375rem; line-height: 1.6rem; }
+    .turn .when { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .turn.me .who { color: var(--pine); } .turn.them .who { color: var(--copper); }
+    .turn .said { font-size: 1.0625rem; line-height: 1.6; max-width: 62ch; overflow-wrap: anywhere; }
+    .turn.interim .said { color: var(--muted); }
+    .empty { color: var(--muted); max-width: 44ch; padding: 12px 0; }
+    #jumpBtn { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+               box-shadow: var(--shadow); }
+    #jumpBtn:active { transform: translateX(-50%) scale(0.975); }
+
+    /* After the meeting the summary leads and the whole column scrolls. */
+    body[data-state="ended"] .main-col { overflow-y: auto; display: block; padding-right: 12px; }
+    body[data-state="ended"] .transcript-panel { display: block; margin-top: 40px;
+                                                 border-top: 1px solid var(--line); padding-top: 20px; }
+    body[data-state="ended"] #transcript { overflow: visible; }
+
+    /* ----- summary -------------------------------------------------------- */
+    .sheet { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow);
+             margin: 4px 4px 0; padding: clamp(22px, 3.4vw, 48px); }
+    .sheet h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -0.028em;
+                font-weight: 670; text-wrap: balance; }
+    .sheet h2 { font-size: 1.125rem; letter-spacing: -0.012em; font-weight: 640; margin: 2rem 0 0.5rem; }
+    .sheet p { max-width: 66ch; text-wrap: pretty; }
+    .sheet .overview { font-size: 1.125rem; line-height: 1.6; margin-top: 1.1rem; }
+    .sheet ul { margin: 0; padding: 0 0 0 1.15rem; max-width: 66ch; }
+    .sheet li { padding: 3px 0; } .sheet li::marker { color: var(--muted); }
+    .sheet ul.tasks { list-style: none; padding: 0; }
+    .sheet ul.tasks li { display: flex; gap: 16px; justify-content: space-between;
+                         align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .sheet ul.tasks li:last-child { border-bottom: 0; }
+    .owner { flex: none; font-size: 0.875rem; font-weight: 600; color: var(--copper); }
+    .owner.me { color: var(--pine); } .owner.none { color: var(--muted); font-weight: 400; }
+    .sheet .nothing { color: var(--muted); }
+    .sheet-foot { margin-top: 2.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .writing { padding: 36px 4px; color: var(--muted); font-size: 1.0625rem; }
+
+    /* ----- assistant ------------------------------------------------------ */
+    .assistant { min-height: 0; display: flex; flex-direction: column; background: var(--sunk);
+                 border-radius: 20px; padding: 20px 20px 16px; }
+    #answers { flex: 1; min-height: 120px; overflow-y: auto; margin: 6px -6px 0; padding: 4px 6px 16px; }
+    .starters { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 12px; }
+    .exchange { padding: 14px 0; } .exchange + .exchange { border-top: 1px solid var(--line); }
+    .exchange .q { font-weight: 640; overflow-wrap: anywhere; }
+    .exchange .a { margin-top: 6px; overflow-wrap: anywhere; }
+    .exchange .a > * + * { margin-top: 0.6rem; }
+    .exchange .a ul, .exchange .a ol { margin-bottom: 0; padding-left: 1.2rem; }
+    .exchange .a li + li { margin-top: 0.3rem; }
+    .exchange .a.err { color: var(--bad); } .exchange .a.wait { color: var(--muted); }
+    .sources { margin-top: 10px; font-size: 0.875rem; color: var(--muted); }
+    .sources summary { cursor: pointer; width: fit-content; border-radius: 4px; }
+    .sources summary b { font-weight: 600; color: var(--ink); }
+    .sources blockquote { margin: 10px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--line);
+                          white-space: pre-line; overflow-wrap: anywhere; }
+    .sources .sites { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+    .composer { display: flex; gap: 8px; background: var(--surface); border-radius: 14px; padding: 6px;
+                box-shadow: inset 0 0 0 1px var(--line); }
+    .composer:focus-within { box-shadow: inset 0 0 0 2px var(--pine); }
+    #question { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit;
+                padding: 8px 10px; outline: none; }
+    #question::placeholder { color: var(--muted); opacity: 1; }
+
+    /* ----- smaller windows ------------------------------------------------ */
+    @media (max-width: 900px) {
+      .welcome { grid-template-columns: minmax(0, 1fr); align-content: start; }
+      .setup { max-width: 520px; }
+      .ground ul { grid-template-columns: 1fr; }
+      #workspace { grid-template-columns: minmax(0, 1fr); }
+      #transcript { max-height: 52dvh; min-height: 200px; }
+      body[data-state="ended"] #transcript { max-height: none; }
+      body[data-state="ended"] .main-col { overflow: visible; padding-right: 0; }
+      #answers { max-height: 52dvh; }
+      .docname { display: none; }
+    }
+    @media (max-width: 620px) {
+      .bar { flex-wrap: wrap; }
+      .live { order: 3; width: 100%; }
+      .turn { grid-template-columns: minmax(0, 1fr); }
+      .turn .meta { display: flex; gap: 10px; align-items: baseline; }
+      .horizon { height: 150px; }
+      .sheet ul.tasks li { flex-direction: column; gap: 2px; }
+    }
+
+    /* ----- system preferences --------------------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .bar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+    @media (prefers-contrast: more) {
+      :root { --muted: var(--ink); --line: var(--ink); }
+    }
   </style>
 </head>
-<body>
-  <header>
-    <h1>Grounded Cluely</h1>
-    <div class="keys">
-      <span><span id="dot-dg" class="dot"></span>Deepgram</span>
-      <span><span id="dot-gm" class="dot"></span>Gemini</span>
+<body data-state="idle">
+  <header class="bar">
+    <span class="brand">Grounded Cluely</span>
+
+    <div id="liveBar" class="live" hidden>
+      <span id="elapsed" class="clockbox" role="timer">0:00</span>
+      <span class="check"><span id="dot-mic" class="dot"></span><span id="micText">Microphone</span></span>
+      <span class="check"><span id="dot-sys" class="dot"></span><span id="sysText">Call audio</span></span>
+      <span id="docName" class="docname"></span>
     </div>
-    <div class="spacer"></div>
-    <span class="pill">a local meeting assistant</span>
+
+    <div class="bar-right">
+      <div id="keys" class="keys">
+        <span class="check"><span id="dot-dg" class="dot"></span><span id="dgText">Deepgram</span></span>
+        <span class="check"><span id="dot-gm" class="dot"></span><span id="gmText">Gemini</span></span>
+      </div>
+      <button id="endBtn" class="btn btn-quiet" hidden>End meeting</button>
+      <button id="newBtn" class="btn btn-quiet" hidden>New meeting</button>
+      <a id="downloadBtn" class="btn btn-main" href="/api/meeting/download" download hidden>Download .docx</a>
+    </div>
   </header>
 
-  <div id="banner"></div>
+  <div id="banner" role="alert" hidden><span id="bannerText"></span><button id="bannerClose">Dismiss</button></div>
 
-  <div class="controls">
-    <button id="sampleBtn" class="secondary">Load sample doc</button>
-    <input type="file" id="fileInput" accept=".txt,.md,.pdf" style="display:none" />
-    <button id="uploadBtn" class="secondary">Upload doc</button>
-    <span id="docStatus" class="status">No document loaded (optional).</span>
-    <div class="spacer"></div>
-    <button id="startBtn">Start meeting</button>
-    <button id="endBtn" class="secondary" disabled>End meeting</button>
-  </div>
-  <div class="controls" style="border-bottom:0; padding-top:0;">
-    <span id="meetingStatus" class="status"></span>
-  </div>
-
-  <main>
-    <section class="card">
-      <h2>Live transcript</h2>
-      <div id="transcript" class="transcript">
-        <div class="pill">Start a meeting to see the transcript. [ME] is you, [THEM] is system audio.</div>
+  <!-- Before a meeting -->
+  <section id="entrance">
+    <div class="welcome">
+      <div>
+        <h1>Hear both sides. Keep every word.</h1>
+        <p class="lead">Grounded Cluely writes down your call as it happens, answers your questions
+          from the conversation and your documents, and hands you a summary at the end.</p>
       </div>
-    </section>
 
-    <section class="card">
-      <h2>Ask the assistant</h2>
-      <div class="qa-row">
-        <input type="text" id="question" placeholder="Ask about your doc or the meeting..." disabled />
-        <button id="askBtn" disabled>Ask</button>
+      <div class="setup">
+        <div id="drop" class="drop">
+          <h2 id="docTitle">Add a document</h2>
+          <p id="docStatus" role="status">Optional. Answers can draw on a PDF, text or Markdown file.</p>
+          <div class="drop-actions">
+            <button id="uploadBtn" class="btn btn-quiet">Choose a file</button>
+            <button id="sampleBtn" class="link">Use the sample</button>
+            <button id="removeBtn" class="link" hidden>Remove</button>
+          </div>
+          <input type="file" id="fileInput" accept=".txt,.md,.pdf" hidden />
+        </div>
+        <button id="startBtn" class="btn btn-main btn-big">Start meeting</button>
+        <p id="startNote" class="note" role="status">Wear headphones, so your microphone only hears you.</p>
       </div>
-      <div id="answers" class="answers"></div>
-    </section>
+    </div>
+
+    <div id="horizon" class="horizon" aria-hidden="true"><canvas id="voices"></canvas></div>
+    <div class="ground">
+      <div class="game">
+        <button id="playBtn">Play</button>
+        <span id="gameText" class="score">Keep the ball off the ground and catch the words.</span>
+      </div>
+      <ul>
+        <li>Audio goes to Deepgram to be transcribed. The app does not save a recording.</li>
+        <li>Document and transcript text goes to Google Gemini for answers and the summary.</li>
+        <li>Transcripts and summaries are saved on this Mac. Let people know you are transcribing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- During and after a meeting -->
+  <main id="workspace" hidden>
+    <div class="main-col">
+      <article id="summaryWrap" hidden>
+        <div class="sheet">
+          <div id="summaryText"></div>
+          <div class="sheet-foot">
+            <span id="summaryPath" class="note"></span>
+          </div>
+        </div>
+      </article>
+      <p id="writing" class="writing" role="status" hidden>Writing your summary. This usually takes a few seconds.</p>
+
+      <section class="transcript-panel" aria-labelledby="transcriptTitle">
+        <div>
+          <h2 id="transcriptTitle" class="col-title">Transcript</h2>
+          <button id="toggleTranscript" class="link" aria-expanded="false" aria-controls="transcript" hidden>Show the full transcript</button>
+        </div>
+        <div id="transcript" tabindex="0" aria-labelledby="transcriptTitle"></div>
+      </section>
+      <button id="jumpBtn" class="btn btn-quiet" hidden>Jump to latest</button>
+    </div>
+
+    <aside class="assistant" aria-labelledby="askTitle">
+      <h2 id="askTitle" class="col-title">Ask</h2>
+      <div id="answers" aria-live="polite">
+        <div id="askEmpty">
+          <p class="note">Answers come from the meeting and your document first, then the web.</p>
+          <div class="starters">
+            <button class="link">What are we discussing?</button>
+            <button class="link">What has been decided?</button>
+            <button class="link">What do I need to follow up on?</button>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <input type="text" id="question" aria-label="Your question" placeholder="Ask a question" autocomplete="off" />
+        <button id="askBtn" class="btn btn-main">Ask</button>
+      </div>
+    </aside>
   </main>
 
-  <div id="summaryWrap" class="summary" style="display:none">
-    <div class="card">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-        <h2 style="margin:0;">Meeting summary</h2>
-        <a id="downloadBtn" href="/api/meeting/download" download
-           style="display:none; background:var(--accent); color:#061018; text-decoration:none;
-                  padding:7px 14px; border-radius:7px; font-size:13px; font-weight:600;">
-          Download .docx</a>
-      </div>
-      <div id="summaryPath" class="pill"></div>
-      <pre id="summaryText"></pre>
-    </div>
-  </div>
-
   <script>
-    const banner = document.getElementById('banner');
-    const showBanner = (m) => { banner.textContent = m; banner.style.display = 'block'; };
+    const $ = (id) => document.getElementById(id);
+    const transcript = $('transcript'), question = $('question'), askBtn = $('askBtn');
+    const answers = $('answers'), startBtn = $('startBtn'), endBtn = $('endBtn');
+    const NO_SERVER = 'The app is not responding. Check that "python server.py" is still running in Terminal, then reload this page.';
+    const START_NOTE = $('startNote').textContent;
+    const DOC_NOTE = $('docStatus').textContent;
 
-    fetch('/api/status').then(r => r.json()).then(s => {
-      document.getElementById('dot-dg').className = 'dot ' + (s.deepgram ? 'on' : 'off');
-      document.getElementById('dot-gm').className = 'dot ' + (s.gemini ? 'on' : 'off');
-    }).catch(() => showBanner('Cannot reach the server. Open http://127.0.0.1:8000 in a real browser.'));
-
-    let activeDoc = null;
+    let activeDoc = null;     // server path of the chosen document
     let ws = null;
-    let meetingOn = false;
+    let state = 'idle';       // idle | live | ended
 
-    const sampleBtn = document.getElementById('sampleBtn');
-    const uploadBtn = document.getElementById('uploadBtn');
-    const fileInput = document.getElementById('fileInput');
-    const docStatus = document.getElementById('docStatus');
-    const startBtn = document.getElementById('startBtn');
-    const endBtn = document.getElementById('endBtn');
-    const meetingStatus = document.getElementById('meetingStatus');
-    const transcript = document.getElementById('transcript');
-    const question = document.getElementById('question');
-    const askBtn = document.getElementById('askBtn');
-    const answers = document.getElementById('answers');
+    // ----- small helpers -----
+    // All text from the server or a file name goes in as text, never as HTML.
+    function make(tag, cls, text) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
 
-    // ----- document selection (optional) -----
-    sampleBtn.onclick = async () => {
-      docStatus.textContent = 'Indexing sample doc...';
+    async function api(path, options) {
+      let res;
+      try { res = await fetch(path, options); }
+      catch { throw new Error(NO_SERVER); }
+      let data = null;
+      try { data = await res.json(); } catch { /* not JSON, handled below */ }
+      if (data && data.error) throw new Error(data.error);
+      if (!res.ok || !data) throw new Error('The app hit an error (' + res.status + '). The Terminal window has the details.');
+      return data;
+    }
+    const postJson = (path, body) => api(path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {})
+    });
+
+    function showBanner(message) {
+      $('bannerText').textContent = message;
+      $('banner').hidden = false;
+      document.body.dataset.notice = '1';
+    }
+    function hideBanner() { $('banner').hidden = true; delete document.body.dataset.notice; }
+    $('bannerClose').onclick = hideBanner;
+
+    function setState(next) {
+      state = next;
+      document.body.dataset.state = next;
+      $('entrance').hidden = next !== 'idle';
+      $('workspace').hidden = next === 'idle';
+      $('keys').hidden = next !== 'idle';
+      $('liveBar').hidden = next !== 'live';
+      endBtn.hidden = next !== 'live';
+      $('newBtn').hidden = next !== 'ended';
+      $('summaryWrap').hidden = next !== 'ended';
+      $('writing').hidden = true;
+      $('jumpBtn').hidden = true;
+      $('downloadBtn').hidden = true;
+      if (next === 'idle') waves.wake(); else waves.stop();
+      $('toggleTranscript').hidden = next !== 'ended';
+      setTranscriptOpen(next !== 'ended');
+      window.scrollTo(0, 0);
+    }
+
+    function setTranscriptOpen(open) {
+      transcript.hidden = !open;
+      $('toggleTranscript').setAttribute('aria-expanded', String(open));
+      $('toggleTranscript').textContent = open ? 'Hide the full transcript' : 'Show the full transcript';
+    }
+    $('toggleTranscript').onclick = () => setTranscriptOpen(transcript.hidden);
+
+    // ----- entrance waves, and the game played on them -----
+    // At rest these are two voices taking turns across a horizon. The wave swells
+    // under the pointer. In a game the swell is the paddle: bounce the ball off it,
+    // catch the words drifting past, and do not let the ball reach the ground.
+    const waves = (function () {
+      const strip = $('horizon'), canvas = $('voices'), ctx = canvas.getContext('2d');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const STEP = 10, R = 9, REACH = 62;
+      const WORDS = ['budget', 'Friday', 'launch', 'agreed', 'owner', 'decision', 'next week',
+        'deadline', 'sign off', 'question', 'follow up', 'action item', 'March 14', 'priority'];
+      let W = 0, H = 0, line = 0, scale = 1, roof = 160, first = 0, bars = [], colors = {};
+      let raf = 0, last = 0, playing = false, over = false, born = performance.now();
+      let ball = { x: 0, y: 0, vx: 0, vy: 0 }, trail = [], words = [], pops = [], nextWord = 0;
+      let swell = { x: 0, target: 0, power: 0, on: false }, keys = { left: false, right: false };
+      let score = 0, best = 0;
+      try { best = Number(localStorage.getItem('gc-best')) || 0; } catch { /* storage is off */ }
+
+      function restHeight(i) {
+        // A slow wave decides whose turn it is, faster waves give speech its texture.
+        const turn = Math.sin(i / 11) + 0.35 * Math.sin(i / 4.7);
+        const grain = 0.35 + 0.65 * Math.abs(Math.sin(i * 1.9) * Math.cos(i * 0.73));
+        return { up: Math.max(0, turn) * grain * 78 * scale, down: Math.max(0, -turn) * grain * 50 * scale };
+      }
+      function layout() {
+        const w = strip.clientWidth; if (!w) return;
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        W = w; H = canvas.clientHeight; scale = strip.clientHeight / 190; line = H - 80 * scale;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        first = Math.floor((2600 - W) / 2 / STEP);
+        bars = Array.from({ length: Math.ceil(W / STEP) + 2 }, (_, n) => ({
+          x: (first + n) * STEP + 5 - (2600 - W) / 2, ...restHeight(first + n), lift: 0, v: 0 }));
+        // The ball may fly as high as the empty space under the page content allows.
+        const floor = canvas.getBoundingClientRect().top + line;
+        const above = $('startNote').getBoundingClientRect().bottom;
+        roof = Math.max(120, Math.min(line - 14, floor - above - 10));
+        const css = getComputedStyle(document.documentElement);
+        ['pine', 'copper-bar', 'ground', 'ink', 'muted'].forEach(k => { colors[k] = css.getPropertyValue('--' + k).trim(); });
+        if (!playing) restBall();
+        ball.x = Math.min(ball.x, W - R);
+      }
+      function restBall() {
+        // Sit on the tallest stretch of the wave near the middle.
+        let top = null;
+        bars.forEach(b => { if (b.x > W * 0.2 && b.x < W * 0.8 && (!top || surface(b.x) > surface(top.x))) top = b; });
+        ball = { x: top ? top.x : W / 2, y: 0, vx: 0, vy: 0 };
+        ball.y = perch(ball.x); trail = [];
+      }
+      // Height of the wave the ball feels: the bars, smoothed so it does not snag.
+      function surface(x) {
+        const c = (x - (bars[0] ? bars[0].x : 0)) / STEP; let sum = 0, weight = 0;
+        for (let n = Math.floor(c) - 1; n <= Math.floor(c) + 2; n++) {
+          const b = bars[n]; if (!b) continue;
+          const k = Math.max(0, 1 - Math.abs(n - c) / 2);
+          sum += k * height(b); weight += k;
+        }
+        return weight ? sum / weight : 0;
+      }
+      // Where the ball sits at rest: on top of the bar beneath it, not sunk into it.
+      function perch(x) {
+        const b = bars[Math.round((x - (bars[0] ? bars[0].x : 0)) / STEP)];
+        return Math.max(surface(x), b ? height(b) : 0) + R + 2 * scale;
+      }
+      const height = (b) => Math.max(0, b.up + b.lift);
+      function ripple(x, push) {
+        bars.forEach(b => { const d = (b.x - x) / 34; b.v += push * Math.exp(-d * d); });
+      }
+
+      function say(text, announce) {
+        $('gameText').setAttribute('aria-live', announce ? 'polite' : 'off');
+        $('gameText').textContent = text;
+      }
+      const count = (n) => n + (n === 1 ? ' word' : ' words');
+      function begin() {
+        if (playing) return;
+        layout();
+        playing = true; over = false; score = 0; words = []; pops = []; nextWord = 0.5;
+        restBall();
+        swell.x = swell.target = ball.x; swell.on = true;
+        ball.vy = Math.sqrt(2 * 620 * Math.max(40, roof * 0.8 - ball.y)); ball.vx = (Math.random() < 0.5 ? -1 : 1) * 60;
+        ripple(ball.x, -260);
+        $('playBtn').textContent = 'Stop';
+        say(matchMedia('(pointer: coarse)').matches ? 'Slide a finger along the wave to stay under the ball.'
+          : 'Move the pointer, or use the arrow keys, to stay under the ball.', true);
+        wake();
+      }
+      function finish(quiet) {
+        if (!playing) return;
+        playing = false; over = true; keys.left = keys.right = false; words = [];
+        const record = score > best;
+        if (record) { best = score; try { localStorage.setItem('gc-best', String(best)); } catch { /* storage is off */ } }
+        $('playBtn').textContent = 'Play again';
+        say('You kept ' + count(score) + '. ' + (record ? 'That is your best yet.' : best ? 'Your best is ' + best + '.' : ''), !quiet);
+        if (quiet) { over = false; restBall(); }
+      }
+
+      function stepGame(dt) {
+        const g = Math.min(1050, 620 + score * 14);
+        ball.vy -= g * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+        if (ball.x < R) { ball.x = R; ball.vx = Math.abs(ball.vx); }
+        if (ball.x > W - R) { ball.x = W - R; ball.vx = -Math.abs(ball.vx); }
+        if (ball.y > roof - R && ball.vy > 0) { ball.y = roof - R; ball.vy *= -0.3; }
+        const top = surface(ball.x);
+        if (ball.y - R <= top && ball.vy <= 0) {
+          const off = ball.x - swell.x;
+          if (Math.abs(off) < REACH) {
+            // A clean hit. Where it lands on the swell steers the ball.
+            ball.y = top + R;
+            ball.vy = Math.sqrt(2 * g * Math.max(46, roof * 0.86 - ball.y));
+            ball.vx = Math.max(-330, Math.min(330, ball.vx * 0.55 + off * 4.2));
+            ripple(ball.x, -300);
+          } else if (top < 5) {
+            ball.y = R; ripple(ball.x, -420); finish(false); return;
+          } else {
+            // Off the resting wave: a tired bounce that rolls downhill.
+            ball.y = top + R; ball.vy = Math.abs(ball.vy) * 0.55;
+            ball.vx = Math.max(-260, Math.min(260, ball.vx * 0.985 + (surface(ball.x - 14) - surface(ball.x + 14)) * 1.6));
+            if (ball.vy > 60) ripple(ball.x, -ball.vy * 0.5);
+          }
+        }
+        trail.push({ x: ball.x, y: ball.y }); if (trail.length > 12) trail.shift();
+
+        nextWord -= dt;
+        if (nextWord <= 0 && words.length < 3) {
+          const left = Math.random() < 0.5, text = WORDS[Math.floor(Math.random() * WORDS.length)];
+          ctx.font = '600 14px -apple-system, system-ui, sans-serif';
+          const w = ctx.measureText(text).width;
+          // Drift in from an edge on a wide page, or appear mid air on a narrow one.
+          words.push({ text, w, x: left ? -w : W + w, y: roof * (0.5 + Math.random() * 0.36),
+            vx: (left ? 1 : -1) * (34 + Math.random() * 26 + W / 40), age: 0 });
+          nextWord = 1.1 + Math.random() * 1.3;
+        }
+        words = words.filter(o => {
+          o.x += o.vx * dt; o.age += dt;
+          if (Math.abs(ball.x - o.x) < o.w / 2 + R + 3 && Math.abs(ball.y - o.y) < R + 11) {
+            score++; pops.push({ text: o.text, x: o.x, y: o.y, t: 0 });
+            say(count(score) + ' kept' + (best ? '. Best ' + best + '.' : '.'), false);
+            return false;
+          }
+          return o.x > -o.w - 20 && o.x < W + o.w + 20;
+        });
+      }
+
+      function step(dt) {
+        if (keys.left !== keys.right) swell.target += (keys.left ? -1 : 1) * 680 * dt;
+        swell.target = Math.max(0, Math.min(W, swell.target));
+        swell.x += (swell.target - swell.x) * Math.min(1, dt * 20);
+        swell.power += ((playing || swell.on ? 1 : 0) - swell.power) * Math.min(1, dt * 9);
+        bars.forEach(b => {
+          const d = (b.x - swell.x) / 42;
+          const want = 40 * scale * Math.exp(-d * d) * swell.power * (1 - b.up / (130 * scale));
+          b.v += ((want - b.lift) * 240 - b.v * 20) * dt; b.lift += b.v * dt;
+        });
+        if (playing) stepGame(dt);
+        else if (!over) ball.y = perch(ball.x);
+        pops.forEach(p => { p.t += dt; }); pops = pops.filter(p => p.t < 0.7);
+      }
+
+      function draw(now) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = colors.ground; ctx.fillRect(0, line, W, H - line);
+        const t = calm.matches ? 1 : Math.min(1, (now - born) / 900), grow = 1 - Math.pow(1 - t, 3);
+        ctx.lineCap = 'round'; ctx.lineWidth = 4 * scale;
+        const gap = 6 * scale;
+        [['pine', -1, b => height(b)], ['copper-bar', 1, b => Math.min(b.down ? b.down + b.lift * 0.45 : 0, 62 * scale)]].forEach(([c, dir, size]) => {
+          ctx.strokeStyle = colors[c]; ctx.beginPath();
+          bars.forEach(b => { const s = size(b) * grow; if (s < 3) return;
+            ctx.moveTo(b.x, line + dir * gap); ctx.lineTo(b.x, line + dir * (gap + s)); });
+          ctx.stroke();
+        });
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 14px -apple-system, system-ui, sans-serif';
+        ctx.fillStyle = colors.muted;
+        words.forEach(o => { ctx.globalAlpha = Math.min(1, o.age * 3); ctx.fillText(o.text, o.x, line - gap - o.y); });
+        ctx.fillStyle = colors.pine;
+        pops.forEach(p => { ctx.globalAlpha = 1 - p.t / 0.7; ctx.fillText(p.text, p.x, line - gap - p.y - p.t * 34); });
+        ctx.fillStyle = colors.ink;
+        if (playing && !calm.matches) trail.forEach((p, n) => { ctx.globalAlpha = 0.16 * n / trail.length;
+          ctx.beginPath(); ctx.arc(p.x, line - gap - p.y, R * (0.4 + 0.6 * n / trail.length), 0, 7); ctx.fill(); });
+        ctx.globalAlpha = grow;
+        ctx.beginPath(); ctx.arc(ball.x, line - gap - ball.y, R, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      function frame(now) {
+        raf = 0;
+        // Fixed small steps, so the bounce is the same on any screen refresh rate.
+        let dt = Math.min(0.05, (now - last) / 1000); last = now;
+        while (dt > 0) { step(Math.min(dt, 1 / 120)); dt -= 1 / 120; }
+        draw(now);
+        const moving = playing || pops.length || now - born < 950 || Math.abs(swell.target - swell.x) > 0.3
+          || Math.abs(swell.power - (swell.on ? 1 : 0)) > 0.01 || bars.some(b => Math.abs(b.v) > 0.6);
+        if (moving) raf = requestAnimationFrame(frame);   // otherwise rest until the next touch
+      }
+      function wake() { if (!raf && !$('entrance').hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+      function stop() { finish(true); cancelAnimationFrame(raf); raf = 0; swell.on = false; }
+
+      window.addEventListener('pointermove', (e) => {
+        if ($('entrance').hidden) return;
+        const floor = canvas.getBoundingClientRect().top + line;
+        const near = e.clientY > floor - 130 && e.clientY < floor + 80;
+        if (playing || (near && !calm.matches)) { swell.target = e.clientX; if (!swell.on) swell.x = e.clientX; swell.on = true; }
+        else if (swell.on) swell.on = false; else return;
+        wake();
+      });
+      document.documentElement.addEventListener('pointerleave', () => { swell.on = false; wake(); });
+      strip.addEventListener('click', (e) => { begin(); swell.target = e.clientX; });
+      $('playBtn').onclick = () => { if (playing) finish(true); else begin(); wake(); };
+      window.addEventListener('keydown', (e) => {
+        if (!playing) return;
+        if (e.key === 'ArrowLeft') keys.left = true; else if (e.key === 'ArrowRight') keys.right = true;
+        else { if (e.key === 'Escape') { finish(true); wake(); } return; }
+        e.preventDefault();
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
+      window.addEventListener('blur', () => { keys.left = keys.right = false; });
+      new ResizeObserver(() => { layout(); wake(); }).observe(strip);
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { layout(); wake(); });
+      layout(); wake();
+      return { wake: () => { layout(); wake(); }, stop, peek: () => ({ playing, score, best, ball, roof, W, words, idle: !raf }) };
+    })();
+
+    // ----- key status -----
+    api('/api/status').then(s => {
+      [['dg', s.deepgram, 'Deepgram'], ['gm', s.gemini, 'Gemini']].forEach(([id, ok, name]) => {
+        $('dot-' + id).className = 'dot ' + (ok ? 'on' : 'off');
+        $(id + 'Text').textContent = name + (ok ? '' : ' key missing');
+      });
+      if (!s.deepgram || !s.gemini) showBanner('An API key is missing. Add it to the .env file in the project folder, then restart the app.');
+    }).catch(e => showBanner(e.message));
+
+    // ----- document (optional) -----
+    async function loadDoc(label, request) {
+      const status = $('docStatus');
+      status.classList.remove('err');
+      status.textContent = 'Reading ' + label + '...';
+      // Starting now would leave the document out, so hold Start until it is ready.
+      [startBtn, $('uploadBtn'), $('sampleBtn')].forEach(b => { b.disabled = true; });
       try {
-        const d = await (await fetch('/api/use-sample', { method: 'POST' })).json();
+        const d = await request();
         activeDoc = d.file;
-        docStatus.innerHTML = '<span style="color:var(--good)">Doc: ' + d.name + ' (' + d.chunks + ' chunks)</span>';
-      } catch { showBanner('Cannot reach the server.'); }
+        $('docTitle').textContent = 'Document ready';
+        status.textContent = d.name;
+        $('uploadBtn').textContent = 'Replace';
+        $('sampleBtn').hidden = true;
+        $('removeBtn').hidden = false;
+      } catch (e) {
+        status.classList.add('err');
+        status.textContent = 'Could not add ' + label + '. ' + e.message;
+      }
+      [startBtn, $('uploadBtn'), $('sampleBtn')].forEach(b => { b.disabled = false; });
+    }
+    function uploadFile(file) {
+      if (!file || startBtn.disabled) return;
+      if (!/\.(txt|md|pdf)$/i.test(file.name)) {
+        $('docStatus').classList.add('err');
+        $('docStatus').textContent = file.name + ' is not supported. Use a PDF, .txt or .md file.';
+        return;
+      }
+      const form = new FormData(); form.append('file', file);
+      loadDoc(file.name, () => api('/api/upload', { method: 'POST', body: form }));
+    }
+    $('sampleBtn').onclick = () => loadDoc('the sample', () => api('/api/use-sample', { method: 'POST' }));
+    $('uploadBtn').onclick = () => $('fileInput').click();
+    $('fileInput').onchange = () => { uploadFile($('fileInput').files[0]); $('fileInput').value = ''; };
+    $('removeBtn').onclick = () => {
+      activeDoc = null;
+      $('docTitle').textContent = 'Add a document';
+      $('docStatus').classList.remove('err');
+      $('docStatus').textContent = DOC_NOTE;
+      $('uploadBtn').textContent = 'Choose a file';
+      $('sampleBtn').hidden = false;
+      $('removeBtn').hidden = true;
+      $('uploadBtn').focus();
     };
-    uploadBtn.onclick = () => fileInput.click();
-    fileInput.onchange = async () => {
-      if (!fileInput.files.length) return;
-      docStatus.textContent = 'Uploading ' + fileInput.files[0].name + '...';
-      const form = new FormData(); form.append('file', fileInput.files[0]);
-      try {
-        const d = await (await fetch('/api/upload', { method: 'POST', body: form })).json();
-        if (d.error) { docStatus.innerHTML = '<span class="err">' + d.error + '</span>'; return; }
-        activeDoc = d.file;
-        docStatus.innerHTML = '<span style="color:var(--good)">Doc: ' + d.name + ' (' + d.chunks + ' chunks)</span>';
-      } catch { showBanner('Cannot reach the server.'); }
-    };
+    const drop = $('drop');
+    ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => {
+      e.preventDefault();
+      if (n === 'drop' || !drop.contains(e.relatedTarget)) drop.classList.remove('over');
+    }));
+    drop.addEventListener('drop', e => uploadFile(e.dataTransfer.files[0]));
+    // A file dropped beside the target should not replace the page.
+    ['dragover', 'drop'].forEach(n => window.addEventListener(n, e => e.preventDefault()));
+
+    // ----- meeting timer -----
+    let startedAt = null, ticker = null;
+    function tick() {
+      if (!startedAt) { $('elapsed').textContent = 'Live'; return; }
+      const s = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, two = (n) => String(n).padStart(2, '0');
+      $('elapsed').textContent = (h ? h + ':' + two(m) : m) + ':' + two(s % 60);
+    }
+    function startTimer(from) { startedAt = from; clearInterval(ticker); ticker = setInterval(tick, 1000); tick(); }
 
     // ----- meeting lifecycle -----
     startBtn.onclick = async () => {
       startBtn.disabled = true;
-      meetingStatus.textContent = 'Starting capture...';
-      document.getElementById('summaryWrap').style.display = 'none';
-      // Two areas: committed final lines on top, live interim guesses at the bottom.
-      transcript.innerHTML = '<div id="finalLines"></div><div id="interimLines"></div>';
-      interimEls = { ME: null, THEM: null };
+      startBtn.textContent = 'Starting...';
+      hideBanner();
+      $('startNote').textContent = 'Turning on the microphone and call audio.';
+      const slow = setTimeout(() => {
+        $('startNote').textContent = 'This is taking longer than usual. If it does not start, press Ctrl+C in Terminal, run "python server.py" again, and reload.';
+      }, 12000);
       try {
-        const s = await (await fetch('/api/meeting/start', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ doc: activeDoc })
-        })).json();
-        meetingOn = true;
-        endBtn.disabled = false;
-        question.disabled = false; askBtn.disabled = false;
-        const doc = s.doc ? (', doc: ' + s.doc) : '';
-        meetingStatus.innerHTML = 'Capturing. mic alive: ' + s.mic_alive +
-          ', system alive: ' + s.system_alive + ' at ' + s.system_rate + ' Hz' + doc + '.';
-        openWs();
+        const s = await postJson('/api/meeting/start', { doc: activeDoc });
+        enterMeeting(s);
       } catch (e) {
-        meetingStatus.innerHTML = '<span style="color:var(--bad)">Could not start: ' + e + '</span>';
-        startBtn.disabled = false;
+        showBanner('The meeting did not start. ' + e.message);
       }
+      clearTimeout(slow);
+      startBtn.disabled = false;
+      startBtn.textContent = 'Start meeting';
+      $('startNote').textContent = START_NOTE;
     };
 
+    function enterMeeting(s) {
+      const rejoined = !!s.already_running;   // the page was reloaded mid meeting
+      setState('live');
+      resetTranscript();
+      resetAnswers();
+      endBtn.disabled = false; endBtn.textContent = 'End meeting';
+      startTimer(rejoined ? null : Date.now());
+      setSource('mic', 'Microphone', rejoined ? null : s.mic_alive);
+      setSource('sys', 'Call audio', rejoined ? null : s.system_alive);
+      $('docName').textContent = s.doc || '';
+      $('docName').title = s.doc || '';
+      if (!rejoined && s.mic_alive === false) {
+        showBanner('No sound is coming from the microphone. In System Settings, open Privacy & Security, then Microphone, and allow Terminal.');
+      } else if (!rejoined && s.system_alive === false) {
+        showBanner('Call audio is off, so other people will not be transcribed. In System Settings, open Privacy & Security, then Screen & System Audio Recording, and allow Terminal.');
+      }
+      openWs();
+      question.focus();
+    }
+    function setSource(id, name, ok) {
+      $('dot-' + id).className = 'dot' + (ok === true ? ' on' : ok === false ? ' off' : '');
+      $(id + 'Text').textContent = name + (ok === false ? ' off' : '');
+    }
+
     function openWs() {
-      ws = new WebSocket(`ws://${location.host}/ws/meeting`);
-      ws.onmessage = (e) => {
+      const sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/meeting');
+      ws = sock;
+      let opened = false;
+      sock.onopen = () => {
+        opened = true;
+        resetTranscript();   // the server resends everything so far
+      };
+      sock.onmessage = (e) => {
         const d = JSON.parse(e.data);
         if (d.type === 'line') handleLine(d);
-        else if (d.type === 'ended') { /* meeting ended on server */ }
+        else if (d.type === 'ended') closeWs();
+      };
+      sock.onclose = () => {
+        if (ws !== sock || state !== 'live') return;
+        // Lost the feed but the meeting is still running: try again shortly.
+        setTimeout(() => { if (ws === sock && state === 'live') openWs(); }, opened ? 800 : 2500);
       };
     }
-
-    let interimEls = { ME: null, THEM: null };
-
-    function lineHtml(label, text, clock) {
-      const who = label === 'ME' ? 'ME' : 'THEM';
-      return '<span class="clock">' + (clock || '') + '</span>' +
-        '<span class="who">[' + who + ']</span> ' + escapeHtml(text);
-    }
-
-    function handleLine(d) {
-      const finals = document.getElementById('finalLines');
-      const interims = document.getElementById('interimLines');
-      if (!finals || !interims) return;
-
-      if (d.kind === 'partial') {
-        // Live guess: update this speaker's interim line in place, or create it.
-        if (!interimEls[d.label]) {
-          const el = document.createElement('div');
-          el.className = 'line interim ' + (d.label === 'ME' ? 'me' : 'them');
-          interims.appendChild(el);
-          interimEls[d.label] = el;
-        }
-        interimEls[d.label].innerHTML = lineHtml(d.label, d.text, '');
-      } else {
-        // Final: commit it, and clear this speaker's interim line.
-        const el = document.createElement('div');
-        el.className = 'line ' + (d.label === 'ME' ? 'me' : 'them');
-        el.innerHTML = lineHtml(d.label, d.text, d.clock);
-        finals.appendChild(el);
-        if (interimEls[d.label]) { interimEls[d.label].remove(); interimEls[d.label] = null; }
-      }
-      transcript.scrollTop = transcript.scrollHeight;
-    }
+    function closeWs() { const s = ws; ws = null; if (s) s.close(); }
 
     endBtn.onclick = async () => {
       endBtn.disabled = true;
-      meetingStatus.textContent = 'Ending and writing summary...';
+      endBtn.textContent = 'Ending...';
+      $('writing').hidden = false;
       try {
-        const r = await (await fetch('/api/meeting/end', { method: 'POST' })).json();
-        meetingOn = false;
-        // Keep the ask box usable after the meeting ends, so you can keep
-        // querying the final transcript and your documents.
-        question.disabled = false; askBtn.disabled = false;
-        if (ws) { ws.close(); ws = null; }
-        startBtn.disabled = false;
-        if (r.error) { meetingStatus.innerHTML = '<span style="color:var(--bad)">' + r.error + '</span>'; return; }
-        meetingStatus.textContent = 'Meeting ended.';
-        document.getElementById('summaryWrap').style.display = 'block';
-        document.getElementById('summaryPath').textContent = 'Saved to: ' + r.path;
-        document.getElementById('summaryText').textContent = r.content;
-        // Show the download button only if the .docx was written.
-        document.getElementById('downloadBtn').style.display = r.has_docx ? 'inline-block' : 'none';
+        const r = await postJson('/api/meeting/end');
+        closeWs();
+        clearInterval(ticker);
+        dropInterims();
+        renderSummary(r.content || '');
+        const file = String(r.path || '').split('/').slice(-2).join('/');
+        $('summaryPath').textContent = file ? 'Saved as ' + file : '';
+        $('summaryPath').title = r.path || '';
+        setState('ended');
+        $('downloadBtn').hidden = !r.has_docx;
       } catch (e) {
-        meetingStatus.innerHTML = '<span style="color:var(--bad)">Could not end: ' + e + '</span>';
+        $('writing').hidden = true;
+        endBtn.disabled = false;
+        endBtn.textContent = 'End meeting';
+        showBanner('The meeting did not end properly. ' + e.message);
       }
     };
+    $('newBtn').onclick = () => { hideBanner(); setState('idle'); startBtn.focus(); };
+
+    // ----- transcript -----
+    let interimEls = { ME: null, THEM: null };
+    let lastTurn = null;      // the block that the next line from the same speaker joins
+    let following = true;     // keep the newest line in view until the reader scrolls up
+
+    function resetTranscript() {
+      const finals = make('div'); finals.id = 'finalLines'; finals.setAttribute('role', 'log');
+      const interims = make('div'); interims.id = 'interimLines'; interims.setAttribute('aria-hidden', 'true');
+      const empty = make('p', 'empty', 'Listening. Words appear here as people speak.'); empty.id = 'listening';
+      transcript.replaceChildren(empty, finals, interims);
+      interimEls = { ME: null, THEM: null };
+      lastTurn = null; following = true;
+      $('jumpBtn').hidden = true;
+    }
+    function dropInterims() {
+      Object.values(interimEls).forEach(el => el && el.remove());
+      interimEls = { ME: null, THEM: null };
+      if (!lastTurn && $('listening')) $('listening').textContent = 'Nothing was said in this meeting.';
+    }
+    function makeTurn(label, clock) {
+      const el = make('div', 'turn ' + (label === 'ME' ? 'me' : 'them'));
+      const meta = make('div', 'meta');
+      meta.append(make('div', 'who', label === 'ME' ? 'You' : 'Others'));
+      if (clock) meta.append(make('div', 'when', clock.slice(0, 5)));
+      el.append(meta, make('div', 'said'));
+      return el;
+    }
+
+    function handleLine(d) {
+      const finals = $('finalLines'), interims = $('interimLines');
+      if (!finals || !interims) return;
+      if ($('listening')) $('listening').remove();
+      const label = d.label === 'ME' ? 'ME' : 'THEM';
+
+      if (d.kind === 'partial') {
+        // Live guess: update this speaker's line in place, or create it.
+        if (!interimEls[label]) {
+          interimEls[label] = makeTurn(label);
+          interimEls[label].classList.add('interim');
+          interims.append(interimEls[label]);
+        }
+        interimEls[label].querySelector('.said').textContent = d.text;
+      } else {
+        // Final: join the open block if the same person is still talking.
+        if (lastTurn && lastTurn.label === label) {
+          lastTurn.el.querySelector('.said').append(' ' + d.text);
+        } else {
+          const el = makeTurn(label, d.clock);
+          el.querySelector('.said').textContent = d.text;
+          finals.append(el);
+          lastTurn = { label, el };
+        }
+        if (interimEls[label]) { interimEls[label].remove(); interimEls[label] = null; }
+        if (!startedAt && d.clock) {
+          // Rejoined after a reload: time the meeting from its first line.
+          const t = new Date(); const p = d.clock.split(':').map(Number);
+          t.setHours(p[0], p[1], p[2], 0);
+          startTimer(t > Date.now() ? t - 864e5 : +t);
+        }
+      }
+      if (following) transcript.scrollTop = transcript.scrollHeight;
+      else $('jumpBtn').hidden = state !== 'live';
+    }
+    transcript.addEventListener('scroll', () => {
+      following = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 60;
+      if (following) $('jumpBtn').hidden = true;
+    });
+    $('jumpBtn').onclick = () => { transcript.scrollTop = transcript.scrollHeight; };
+
+    // ----- formatting: a small, safe subset of Markdown -----
+    function inline(el, text) {
+      text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(part => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) el.append(make('strong', '', part.slice(2, -2)));
+        else if (/^`[^`]+`$/.test(part)) el.append(make('code', '', part.slice(1, -1)));
+        else if (part) el.append(part);
+      });
+      return el;
+    }
+    function format(el, text) {
+      let list = null;
+      text.split('\n').forEach(raw => {
+        const line = raw.trim();
+        const bullet = line.match(/^[-*\u2022]\s+(.*)/), number = line.match(/^\d+[.)]\s+(.*)/);
+        if (!line) { return; }
+        if (bullet || number) {
+          const tag = bullet ? 'UL' : 'OL';
+          if (!list || list.tagName !== tag) { list = make(tag); el.append(list); }
+          list.append(inline(make('li'), (bullet || number)[1]));
+        } else {
+          list = null;
+          const heading = line.match(/^#{1,6}\s+(.*)/);
+          el.append(inline(make('p'), heading ? '**' + heading[1].replace(/\*\*/g, '') + '**' : line));
+        }
+      });
+    }
+
+    // ----- summary -----
+    const HEADINGS = /^[#*\s]*(title|summary|recap|key points|key decisions|decisions|action items|open questions)\s*:?\**\s*:?\s*(.*)$/i;
+    function renderSummary(content) {
+      const box = $('summaryText');
+      box.replaceChildren();
+      const body = content.split(/^## Full transcript\s*$/m)[0]
+        .replace(/^# Meeting summary\s*$/m, '').replace(/^Saved: .*$/m, '').trim();
+
+      const parts = {}; let key = null;
+      body.split('\n').forEach(line => {
+        const h = line.match(HEADINGS);
+        // A heading stands alone, or is followed by a colon and its text.
+        if (h && (!h[2] || /:/.test(line))) {
+          key = h[1].toLowerCase().replace('recap', 'summary').replace('key decisions', 'decisions');
+          parts[key] = h[2] ? [h[2]] : [];
+        } else if (key && line.trim()) parts[key].push(line.trim());
+      });
+
+      if (!parts.summary) {   // too short, or the service failed: show the text as it is
+        box.append(make('h1', '', 'Meeting ended'));
+        const p = make('div', 'overview');
+        if (/^Summary could not be generated/.test(body)) {
+          format(p, 'The summary could not be written because Gemini returned an error. Your full transcript is saved.');
+        } else format(p, body || 'No summary was returned. Your transcript is below.');
+        box.append(p);
+        return;
+      }
+      box.append(inline(make('h1'), (parts.title || []).join(' ') || 'Meeting summary'));
+      const overview = make('div', 'overview'); format(overview, parts.summary.join('\n')); box.append(overview);
+
+      const clean = (l) => l.replace(/^[-*\u2022]\s+/, '');
+      const isNone = (l) => /^none\b[\s.]*$/i.test(clean(l));
+      [['decisions', 'Decisions', 'No decisions were recorded.'],
+       ['action items', 'Action items', 'No action items were recorded.'],
+       ['open questions', 'Open questions', 'No open questions.'],
+       ['key points', 'Key points', null]].forEach(([k, title, none]) => {
+        const items = (parts[k] || []).filter(l => !isNone(l)).map(clean);
+        if (!items.length && (!none || !parts[k])) return;
+        box.append(make('h2', '', title));
+        if (!items.length) { box.append(make('p', 'nothing', none)); return; }
+        const ul = make('ul', k === 'action items' ? 'tasks' : '');
+        items.forEach(item => {
+          const li = make('li');
+          const own = k === 'action items' && item.match(/^(.*?)\s*\(([^()]+)\)\s*\.?$/);
+          if (own) {
+            const none = /unspecified/i.test(own[2]), me = /^me$/i.test(own[2]);
+            li.append(inline(make('span'), own[1]),
+              make('span', 'owner' + (me ? ' me' : none ? ' none' : ''),
+                me ? 'You' : /^them$/i.test(own[2]) ? 'Others' : none ? 'No owner' : own[2]));
+          } else inline(li, item);
+          ul.append(li);
+        });
+        box.append(ul);
+      });
+    }
 
     // ----- ask -----
+    const askEmpty = $('askEmpty');
+    askEmpty.querySelectorAll('button').forEach(b => { b.onclick = () => { question.value = b.textContent; ask(); }; });
+    function resetAnswers() { answers.replaceChildren(askEmpty); }
+
+    function renderSources(list) {
+      const web = [], local = [];
+      list.forEach(s => {
+        const w = s.match(/^web: (.*) - (https?:\/\/\S+)$/);
+        const l = s.match(/^(document|meeting) chunk \d+ \(score [\d.]+\): ([\s\S]*)$/);
+        if (w) web.push({ title: w[1], uri: w[2] });
+        else local.push(l ? { kind: l[1], text: l[2] } : { kind: '', text: s });
+      });
+      if (web.length) {
+        const box = make('div', 'sources'); box.append('From the web');
+        const sites = make('div', 'sites');
+        const seen = new Set();
+        web.forEach(w => {
+          if (seen.has(w.title)) return; seen.add(w.title);
+          const a = make('a', '', w.title); a.href = w.uri; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          sites.append(a);
+        });
+        box.append(sites); return box;
+      }
+      const box = make('details', 'sources'), head = make('summary');
+      const count = (k) => local.filter(s => s.kind === k).length;
+      const names = [];
+      if (count('meeting')) names.push('the meeting (' + count('meeting') + ')');
+      if (count('document')) names.push('your document (' + count('document') + ')');
+      head.append('Searched ', make('b', '', names.join(' and ') || local.length + ' excerpts'));
+      box.append(head);
+      local.forEach(s => {
+        const text = s.text.replace(/ \/ (?=\[)/g, '\n').replace(/\[(\d\d:\d\d):\d\d\] /g, '$1 ')
+          .replace(/\[ME\]/g, 'You:').replace(/\[THEM\]/g, 'Others:');
+        const quote = make('blockquote', '', text);
+        box.append(quote);
+      });
+      return box;
+    }
+
     async function ask() {
       const q = question.value.trim();
-      if (!q || askBtn.disabled) return;   // ignore empty, or a question already in flight
+      if (!q || askBtn.disabled) return;   // empty, or a question is already in flight
       question.value = '';
-      askBtn.disabled = true;              // block a double submit while this one runs
-      const qEl = document.createElement('div'); qEl.className = 'q'; qEl.textContent = 'You: ' + q;
-      answers.appendChild(qEl);
-      const thinking = document.createElement('div'); thinking.className = 'a'; thinking.textContent = 'Thinking...';
-      answers.appendChild(thinking); answers.scrollTop = answers.scrollHeight;
-      try {
-        const d = await (await fetch('/api/meeting/ask', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q })
-        })).json();
-        if (d.error) { thinking.className = 'a err'; thinking.textContent = d.error; }
-        else {
-          thinking.className = 'a'; thinking.textContent = d.answer;
-          (d.sources || []).forEach(s => {
-            const sEl = document.createElement('div'); sEl.className = 'src'; sEl.textContent = s;
-            answers.appendChild(sEl);
-          });
-        }
-      } catch (e) {
-        thinking.className = 'a err'; thinking.textContent = 'Could not answer: ' + e;
-      }
-      // Ready for the next question: re-enable the button and put the cursor back.
-      askBtn.disabled = false;
-      question.focus();
+      askBtn.disabled = true;
+      askEmpty.remove();
+      const item = make('div', 'exchange'), a = make('div', 'a wait', 'Looking...');
+      item.append(make('div', 'q', q), a);
+      answers.append(item);
       answers.scrollTop = answers.scrollHeight;
+      try {
+        const d = await postJson('/api/meeting/ask', { question: q });
+        a.className = 'a'; a.replaceChildren();
+        format(a, String(d.answer || 'No answer came back.').replace(/^From the web:\s*/, ''));
+        if (d.sources && d.sources.length) item.append(renderSources(d.sources));
+      } catch (e) {
+        a.className = 'a err';
+        a.textContent = /503|UNAVAILABLE|high demand/i.test(e.message)
+          ? 'Gemini is busy right now. Ask again in a moment.'
+          : /429|RESOURCE_EXHAUSTED/i.test(e.message)
+            ? 'The free Gemini limit has been reached. Wait a minute, then ask again.'
+            : e.message;
+      }
+      askBtn.disabled = false;
+      question.focus({ preventScroll: true });
+      // Show the answer from its question down, not just its last line.
+      answers.scrollTop += item.getBoundingClientRect().top - answers.getBoundingClientRect().top;
     }
     askBtn.onclick = ask;
-    question.onkeydown = (e) => { if (e.key === 'Enter') ask(); };
-
-    function escapeHtml(s) {
-      const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
-    }
+    question.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) ask(); };
   </script>
 </body>
 </html>
